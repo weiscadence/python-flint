@@ -320,10 +320,13 @@ cdef class fmpq_series(flint_series):
 
     # generic exponentiation (fallback code)
     # XXX: use fmpq_poly_pow_trunc instead?
-    def __pow__(s, ulong exp, mod):
+    def __pow__(s, slong exp, mod):
         if mod is not None:
             raise NotImplementedError("modular exponentiation")
         cdef long i
+        if exp < 0:
+            s = 1 / s
+            exp = -exp
         if exp == 0:
             return (s * 0) + 1
         if exp == 1:

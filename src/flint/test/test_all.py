@@ -688,6 +688,7 @@ def test_fmpz_mat():
 def test_fmpz_series():
     Zp = flint.fmpz_poly
     Z = flint.fmpz_series
+    Q = flint.fmpq_series
     ctx = flint.ctx
     assert ctx.cap == 10
     s1 = Z([1,2])
@@ -748,16 +749,24 @@ def test_fmpz_series():
     assert (Z([1,2]) + Zp([3,4,5]))._equal_repr(Z([4,6,5]))
     assert (1 + Z([1,2]))._equal_repr(Z([2,2]))
     assert (Zp([1,2]) + Z([3,4,5]))._equal_repr(Z([4,6,5]))
+    assert (Z([1,2]) + Q([1,2],3))._equal_repr(Q([4,8],3))
+    assert (Q([1,2],3) + Z([1,2]))._equal_repr(Q([4,8],3))
+    assert (Z([1,2]) + flint.fmpq(1,3))._equal_repr(Q([4,6],3))
+    assert (flint.fmpq(1,3) + Z([1,2]))._equal_repr(Q([4,6],3))
     assert raises(lambda: Z([1,2]) + [], TypeError) # type: ignore
     assert raises(lambda: [] + Z([1,2]), TypeError) # type: ignore
     assert (Z([1,2]) - Z([3,5]))._equal_repr(Z([-2,-3]))
     assert (Z([1,2]) - 1)._equal_repr(Z([0,2]))
     assert (1 - Z([1,2]))._equal_repr(Z([0,-2]))
+    assert (Z([1,2]) - Q([1,2],3))._equal_repr(Q([2,4],3))
+    assert (flint.fmpq(1,3) - Z([1,2]))._equal_repr(Q([-2,-6],3))
     assert raises(lambda: [] - Z([1,2]), TypeError) # type: ignore
     assert raises(lambda: Z([1,2]) - [], TypeError) # type: ignore
     assert (Z([1,2]) * Z([1,2]))._equal_repr(Z([1,4,4]))
     assert (2 * Z([1,2]))._equal_repr(Z([2,4]))
     assert (Z([1,2]) * 2)._equal_repr(Z([2,4]))
+    assert (Z([1,2]) * Q([1,2],3))._equal_repr(Q([1,4,4],3))
+    assert (flint.fmpq(1,3) * Z([1,2]))._equal_repr(Q([1,2],3))
     assert raises(lambda: [] * Z([1,2]), TypeError) # type: ignore
     assert raises(lambda: Z([1,2]) * [], TypeError) # type: ignore
     assert Z([1,2]).valuation() == 0
@@ -774,9 +783,18 @@ def test_fmpz_series():
     # XXX: This gives leading term not a unit:
     # assert Z([2,4]) / 2 == Z([1,2])
     assert (Z([1,1]) / -1)._equal_repr(Z([-1,-1]))
+    assert (Z([1,2]) / Q([2]))._equal_repr(Q([1,2],2))
+    assert (flint.fmpq(1,2) / Z([1,-1]))._equal_repr(Q([1,1,1,1,1,1,1,1,1,1],2))
     assert raises(lambda: Z([1,1]) / [], TypeError) # type: ignore
     assert raises(lambda: [] / Z([1,1]), TypeError) # type: ignore
     assert (Z([1,2]) ** 2)._equal_repr(Z([1,4,4]))
+    assert (Z([1,-1]) ** -1)._equal_repr(Z([1,1,1,1,1,1,1,1,1,1]))
+    assert (Z([1,-1]) ** -2)._equal_repr(Z([1,2,3,4,5,6,7,8,9,10]))
+    assert raises(lambda: Z([]) ** -1, ZeroDivisionError)
+    # quotient would not be a power series
+    assert raises(lambda: Z([0,1]) ** -1, ValueError)
+    # leading term in denominator is not a unit
+    assert raises(lambda: Z([2,1]) ** -1, ValueError)
     assert raises(lambda: pow(Z([1,2]), 3, 5), NotImplementedError) # type: ignore
     assert (Z([1,2])(Z([0,1,2])))._equal_repr(Z([1,2,4]))
     assert raises(lambda: Z([1,2])(Z([1,2])), ValueError)
@@ -1315,6 +1333,11 @@ def test_fmpq_series():
     assert (q ** 2)._equal_repr(Q([1,4,4],9))
     assert (q ** 3)._equal_repr(Q([1,6,12,8],27))
     assert (q ** 4)._equal_repr(Q([1, 8, 24, 32, 16], 81))
+    assert (Q([1,-1]) ** -1)._equal_repr(Q([1,1,1,1,1,1,1,1,1,1]))
+    assert (Q([2,-2]) ** -2)._equal_repr(Q([1,2,3,4,5,6,7,8,9,10],4))
+    assert raises(lambda: Q([]) ** -1, ZeroDivisionError)
+    # quotient would not be a power series
+    assert raises(lambda: Q([0,1]) ** -1, ValueError)
     assert (Q([1,2]) ** 2)._equal_repr(Q([1,4,4]))
     assert (Q([1,2]) ** 2)._equal_repr(Q([1,4,4]))
     assert raises(lambda: pow(Q([1,2]), 3, 5), NotImplementedError) # type: ignore

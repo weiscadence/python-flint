@@ -154,10 +154,10 @@ cdef class fmpz_series(flint_series):
 
     def __add__(s, t):
         if not isinstance(t, fmpz_series):
-            s, t = fmpz_series_coerce_operands(s, t)
-            if s is NotImplemented:
-                return s
-            return s + t
+            u, v = fmpz_series_coerce_operands(s, t)
+            if u is NotImplemented:
+                return u
+            return u + v
         cdef long cap
         u = fmpz_series.__new__(fmpz_series)
         cap = getcap()
@@ -170,17 +170,17 @@ cdef class fmpz_series(flint_series):
         return u
 
     def __radd__(s, t):
-        s, t = fmpz_series_coerce_operands(s, t)
-        if s is NotImplemented:
-            return s
-        return t + s
+        u, v = fmpz_series_coerce_operands(s, t)
+        if u is NotImplemented:
+            return u
+        return v + u
 
     def __sub__(s, t):
         if not isinstance(t, fmpz_series):
-            s, t = fmpz_series_coerce_operands(s, t)
-            if s is NotImplemented:
-                return s
-            return s - t
+            u, v = fmpz_series_coerce_operands(s, t)
+            if u is NotImplemented:
+                return u
+            return u - v
         cdef long cap
         u = fmpz_series.__new__(fmpz_series)
         cap = getcap()
@@ -193,17 +193,17 @@ cdef class fmpz_series(flint_series):
         return u
 
     def __rsub__(s, t):
-        s, t = fmpz_series_coerce_operands(s, t)
-        if s is NotImplemented:
-            return s
-        return t - s
+        u, v = fmpz_series_coerce_operands(s, t)
+        if u is NotImplemented:
+            return u
+        return v - u
 
     def __mul__(s, t):
         if not isinstance(t, fmpz_series):
-            s, t = fmpz_series_coerce_operands(s, t)
-            if s is NotImplemented:
-                return s
-            return s * t
+            u, v = fmpz_series_coerce_operands(s, t)
+            if u is NotImplemented:
+                return u
+            return u * v
         cdef long cap
         u = fmpz_series.__new__(fmpz_series)
         cap = getcap()
@@ -215,10 +215,10 @@ cdef class fmpz_series(flint_series):
         return u
 
     def __rmul__(s, t):
-        s, t = fmpz_series_coerce_operands(s, t)
-        if s is NotImplemented:
-            return s
-        return t * s
+        u, v = fmpz_series_coerce_operands(s, t)
+        if u is NotImplemented:
+            return u
+        return v * u
 
     cpdef valuation(self):
         """
@@ -320,18 +320,18 @@ cdef class fmpz_series(flint_series):
     def __truediv__(s, t):
         if isinstance(t, fmpz_series):
             return fmpz_series._div_(s, t)
-        s, t = fmpz_series_coerce_operands(s, t)
-        if s is NotImplemented:
-            return s
-        return s / t
+        u, v = fmpz_series_coerce_operands(s, t)
+        if u is NotImplemented:
+            return u
+        return u / v
 
     def __rtruediv__(s, t):
-        s, t = fmpz_series_coerce_operands(s, t)
-        if s is NotImplemented:
-            return s
-        return t / s
+        u, v = fmpz_series_coerce_operands(s, t)
+        if u is NotImplemented:
+            return u
+        return v / u
 
-    def __pow__(fmpz_series s, ulong exp, mod):
+    def __pow__(fmpz_series s, slong exp, mod):
         """
         Power series exponentiation.
 
@@ -339,10 +339,15 @@ cdef class fmpz_series(flint_series):
             >>> ctx.cap = 10
             >>> fmpz_series([3,4,5], prec=4) ** 5
             243 + 1620*x + 6345*x^2 + 16560*x^3 + O(x^4)
+            >>> fmpz_series([1,1], prec=4) ** -2
+            1 + (-2)*x + 3*x^2 + (-4)*x^3 + O(x^4)
         """
         cdef long cap
         if mod is not None:
             raise NotImplementedError("fmpz_series modular exponentiation")
+        if exp < 0:
+            s = 1 / s
+            exp = -exp
         cap = getcap()
         cap = min(cap, (<fmpz_series>s)._prec)
         u = fmpz_series.__new__(fmpz_series)
